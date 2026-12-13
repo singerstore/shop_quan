@@ -1,1 +1,266 @@
 
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dang ket noi an toan</title>
+  <style>
+    :root {
+      --accent: #ffb22b;
+      --accent-red: #ff6a32;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #fff;
+      background:
+        radial-gradient(circle at 50% 51%, rgba(131, 33, 20, 0.2), transparent 30%),
+        linear-gradient(118deg, #321711 0%, #62110e 49%, #1c1a4e 100%);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 78%, rgba(126, 82, 43, 0.13), transparent 20%),
+        radial-gradient(circle at 82% 22%, rgba(30, 31, 119, 0.18), transparent 24%);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      width: 425px;
+      min-height: 272px;
+      margin-top: -5px;
+      padding: 38px 48px 25px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 22px;
+      text-align: center;
+      background:
+        linear-gradient(135deg, rgba(99, 34, 32, 0.4), rgba(56, 34, 49, 0.58)),
+        rgba(52, 34, 45, 0.55);
+      box-shadow:
+        0 24px 70px rgba(8, 5, 20, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(8px);
+    }
+
+    .loader {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+    }
+
+    .loader::before,
+    .loader::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+    }
+
+    .loader::before {
+      inset: 3px;
+      border: 7px solid rgba(255, 255, 255, 0.035);
+      box-shadow:
+        0 0 0 1px rgba(255, 130, 67, 0.08),
+        inset 0 0 25px rgba(255, 77, 63, 0.12);
+    }
+
+    .loader::after {
+      inset: 7px;
+      background:
+        conic-gradient(from 12deg,
+          transparent 0deg,
+          transparent 72deg,
+          #ff6a23 77deg,
+          #ffc04c 126deg,
+          #ef9b25 168deg,
+          transparent 174deg,
+          transparent 244deg,
+          #ff5f4d 250deg,
+          #ffce70 300deg,
+          transparent 306deg,
+          transparent 360deg);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+              mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+      filter: drop-shadow(0 0 5px rgba(255, 106, 51, 0.62));
+      animation: spin 1.15s linear infinite;
+    }
+
+    .ring {
+      position: absolute;
+      z-index: 2;
+      inset: 20px;
+      border: 5px solid rgba(255, 255, 255, 0.04);
+      border-top-color: rgba(255, 172, 78, 0.14);
+      border-radius: 50%;
+    }
+
+    .title {
+      margin: 0;
+      white-space: nowrap;
+      font-size: 26px;
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .progress {
+      width: 100%;
+      height: 9px;
+      margin: 13px 0 11px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.055);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    .progress-bar {
+      width: 42%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ffd08a 0%, #e9a64f 100%);
+      box-shadow: 0 0 12px rgba(255, 183, 75, 0.22);
+    }
+
+    .status {
+      margin: 0;
+      color: rgba(224, 202, 188, 0.68);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .hint {
+      position: absolute;
+      z-index: 2;
+      left: 50%;
+      bottom: 83px;
+      width: 100%;
+      transform: translateX(-50%);
+      text-align: center;
+      color: rgba(255, 255, 255, 0.52);
+      font-size: 13px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .particle {
+      position: fixed;
+      z-index: 0;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.24);
+      box-shadow: 0 0 5px rgba(255, 200, 160, 0.15);
+    }
+
+    .particle:nth-child(1) { left: 21.5%; top: 25.2%; opacity: 0.55; }
+    .particle:nth-child(2) { left: 58.8%; top: 36.4%; opacity: 0.35; }
+    .particle:nth-child(3) { left: 74.4%; top: 63.5%; opacity: 0.32; }
+    .particle:nth-child(4) { left: 69.5%; top: 74.8%; opacity: 0.24; }
+    .particle:nth-child(5) { left: 13.4%; top: 75.2%; opacity: 0.26; }
+    .particle:nth-child(6) { left: 36.2%; top: 91.2%; opacity: 0.18; }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        width: calc(100% - 32px);
+        min-height: 260px;
+        padding: 34px 26px 24px;
+      }
+
+      .title {
+        font-size: clamp(20px, 6vw, 26px);
+      }
+
+      .hint {
+        bottom: 48px;
+        padding: 0 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+
+  <main class="container" aria-live="polite">
+    <section class="card">
+      <div class="loader" aria-hidden="true">
+        <div class="ring"></div>
+      </div>
+      <h1 class="title">Vui lòng chờ trong giây lát</h1>
+      <div class="progress" role="progressbar" aria-label="Đang kết nối">
+        <div class="progress-bar"></div>
+      </div>
+      <p class="status">Hệ thống đang kết nối an toàn...</p>
+    </section>
+  </main>
+
+  <div class="hint">Nhấn vào đây nếu không tự chuyển</div>
+
+  <script>
+    const redirectUrl = "https://vnd886.com/?cid=4077852";
+    const progressBar = document.querySelector(".progress-bar");
+    const status = document.querySelector(".status");
+    const duration = 5000;
+    let redirected = false;
+
+    function redirectNow() {
+      if (redirected) return;
+      redirected = true;
+      window.location.replace(redirectUrl);
+    }
+
+    const startedAt = performance.now();
+    function updateProgress(now) {
+      const elapsed = now - startedAt;
+      const progress = Math.min(elapsed / duration, 1);
+      progressBar.style.width = `${progress * 100}%`;
+
+      if (progress < 1) {
+        requestAnimationFrame(updateProgress);
+      } else {
+        redirectNow();
+      }
+    }
+
+    requestAnimationFrame(updateProgress);
+    document.body.addEventListener("click", redirectNow);
+  </script>
+</body>
+</html>
